@@ -1,0 +1,8 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { currentUser } from '@/lib/auth';
+export const metadata={title:'Регистрация'};
+export default async function Register({searchParams}:{searchParams:Promise<{error?:string}>}) {
+  if(await currentUser())redirect('/account');const {error}=await searchParams;
+  return <div className="shell auth-wrap"><div className="auth-aside"><span className="eyebrow lime-text">CREATE AN ACCOUNT</span><h1>ТВОЙ ПУТЬ.<br/><em>ТВОЙ ВЫБОР.</em></h1><p>Создай аккаунт, чтобы сохранить свои заказы и оставить честные отзывы.</p><span className="auth-aside-footer">GEARHUB / AUTHENTICATION 002</span></div><div className="auth-panel"><span className="eyebrow lime-text">ПРИСОЕДИНЯЙСЯ</span><h2>Создать аккаунт</h2><p>Начать можно за минуту.</p>{error&&<p className="error-message">{error==='exists'?'Такой email уже зарегистрирован.':'Проверьте данные: имя от 2 символов, пароль от 8 символов.'}</p>}<form method="post" action="/api/auth/register" className="stack-form"><label>Ваше имя<input name="name" required minLength={2} maxLength={80} autoComplete="name" placeholder="Как к вам обращаться?"/></label><label>Email<input type="email" name="email" required autoComplete="email" placeholder="you@example.com"/></label><label>Пароль<input type="password" name="password" required minLength={8} autoComplete="new-password" placeholder="Не менее 8 символов"/></label><button className="button button-primary button-full">Зарегистрироваться →</button></form><p className="auth-switch">Уже есть аккаунт? <Link href="/login">Войти</Link></p></div></div>;
+}

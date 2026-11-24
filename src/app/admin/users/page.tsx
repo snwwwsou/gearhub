@@ -1,0 +1,6 @@
+import { prisma } from '@/lib/prisma';
+import { formatDate } from '@/lib/money';
+export default async function AdminUsers(){
+  const users=await prisma.user.findMany({select:{id:true,name:true,email:true,role:true,createdAt:true,_count:{select:{orders:true,reviews:true}}},orderBy:{createdAt:'desc'},take:100});
+  return <><div className="admin-title"><div><span className="eyebrow lime-text">CUSTOMERS / USERS</span><h1>Пользователи</h1><p>Аккаунты, роли и активность.</p></div></div><div className="admin-panel"><div className="table-wrap"><table className="admin-table"><thead><tr><th>ПОЛЬЗОВАТЕЛЬ</th><th>РОЛЬ / УПРАВЛЕНИЕ</th><th>ЗАКАЗЫ</th><th>ОТЗЫВЫ</th><th>ДАТА</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td><b>{u.name}</b><div className="hint">{u.email}</div></td><td><form action="/api/admin/users" method="post" className="inline-status-form"><input type="hidden" name="id" value={u.id}/><select aria-label="Роль пользователя" name="role" defaultValue={u.role}><option value="CUSTOMER">Покупатель</option><option value="ADMIN">Администратор</option></select><button className="button button-outline">Сохранить</button></form></td><td>{u._count.orders}</td><td>{u._count.reviews}</td><td>{formatDate(u.createdAt)}</td></tr>)}</tbody></table></div></div></>;
+}

@@ -1,0 +1,6 @@
+import { prisma } from '@/lib/prisma';
+import { formatDate } from '@/lib/money';
+export default async function AdminReviews(){
+  const reviews=await prisma.review.findMany({include:{user:{select:{name:true,email:true}},product:{select:{name:true}}},orderBy:{createdAt:'desc'},take:100});
+  return <><div className="admin-title"><div><span className="eyebrow lime-text">CUSTOMER VOICE / MODERATION</span><h1>Отзывы</h1><p>Публикация и скрытие пользовательских оценок.</p></div></div><div className="admin-order-list">{reviews.length?reviews.map(r=><article key={r.id} className="admin-panel"><div className="order-card-top"><div><h3>{r.product.name} <span className="lime-text">{'★'.repeat(r.rating)}</span></h3><p className="hint">{r.user.name} · {r.user.email} · {formatDate(r.createdAt)}</p></div><span className={`status ${r.approved?'status-delivered':'status-cancelled'}`}>{r.approved?'Опубликован':'Скрыт'}</span></div><p>{r.comment}</p><form action="/api/admin/reviews" method="post"><input type="hidden" name="id" value={r.id}/><input type="hidden" name="approved" value={r.approved?'false':'true'}/><button className="button button-outline">{r.approved?'Скрыть отзыв':'Опубликовать'}</button></form></article>):<div className="empty-state">Отзывов пока нет.</div>}</div></>;
+}

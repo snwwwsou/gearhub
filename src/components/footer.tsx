@@ -1,0 +1,5 @@
+import Link from 'next/link';
+import { ArrowUpRight, Github, Instagram } from 'lucide-react';
+export function Footer() {
+  return <footer className="site-footer"><div className="shell footer-top"><div><Link href="/" className="logo"><span className="logo-mark">G<span>.</span></span><span>GEAR<span className="lime-text">HUB</span></span></Link><p>Твоя настройка. Твои правила.<br/>Магазин технологичных вещей.</p></div><div className="footer-links"><span>НАВИГАЦИЯ</span><Link href="/catalog">Каталог</Link><Link href="/about">О проекте</Link><Link href="/account">Мои заказы</Link></div><div className="footer-links"><span>ИНФОРМАЦИЯ</span><Link href="/about">Контакты и доставка</Link><Link href="/about">Условия использования</Link><Link href="/about">Демо-проект <ArrowUpRight size={13}/></Link></div></div><div className="shell footer-bottom"><span>© {new Date().getFullYear()} GEARHUB. Учебный проект. Оплата не принимается.</span><span>CRAFTED FOR THE NEXT LEVEL <span className="lime-text">↗</span></span></div></footer>;
+}

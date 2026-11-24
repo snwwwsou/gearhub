@@ -1,0 +1,10 @@
+import Link from 'next/link';
+import { Pencil, ExternalLink } from 'lucide-react';
+import { prisma } from '@/lib/prisma';
+import { rub } from '@/lib/money';
+import { AdminProductForm } from '@/components/admin-product-form';
+export default async function AdminProducts({searchParams}:{searchParams:Promise<{error?:string;ok?:string}>}) {
+  const [products,categories]=await Promise.all([prisma.product.findMany({include:{category:true},orderBy:{updatedAt:'desc'}}),prisma.category.findMany({orderBy:{name:'asc'}})]);
+  const {error,ok}=await searchParams;
+  return <><div className="admin-title"><div><span className="eyebrow lime-text">INVENTORY / MANAGEMENT</span><h1>Управление товарами</h1><p>Создание, редактирование, публикация и архивация.</p></div></div>{error&&<p className="error-message">Ошибка сохранения. Проверьте поля и уникальность slug.</p>}{ok&&<p className="success-message">Изменения сохранены.</p>}<div className="admin-panel"><h2>Добавить товар</h2>{categories.length?<AdminProductForm categories={categories}/>:<p>Сначала создайте категорию.</p>}</div><div className="admin-panel"><h2>Каталог ({products.length})</h2><div className="table-wrap"><table className="admin-table"><thead><tr><th>ТОВАР</th><th>КАТЕГОРИЯ</th><th>ЦЕНА</th><th>ОСТАТОК</th><th>СТАТУС</th><th>ДЕЙСТВИЯ</th></tr></thead><tbody>{products.map(p=><tr key={p.id}><td><b>{p.name}</b><div className="hint">/{p.slug}</div></td><td>{p.category.name}</td><td>{rub(p.priceKopecks)}</td><td>{p.stock}</td><td><span className={`status ${p.published?'status-delivered':'status-cancelled'}`}>{p.published?'Опубликован':'Скрыт'}</span></td><td><div className="admin-actions"><Link href={`/admin/products/${p.id}`} title="Редактировать"><Pencil size={17}/></Link><Link href={`/product/${p.slug}`} title="Открыть товар"><ExternalLink size={17}/></Link><form action="/api/admin/products" method="post"><input type="hidden" name="action" value="delete"/><input type="hidden" name="id" value={p.id}/><button className="link-danger" type="submit" title="Удалить / архивировать">Архив</button></form></div></td></tr>)}</tbody></table></div></div></>;
+}

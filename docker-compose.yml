@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gearhub
+      POSTGRES_USER: gearhub
+      POSTGRES_PASSWORD: gearhub_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - gearhub_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gearhub -d gearhub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  gearhub_pgdata:
